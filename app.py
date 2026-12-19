@@ -322,6 +322,18 @@ OSM'dan faqat rasmiy nuqtadan 100 m dan uzoqdagilar qo'shildi: {rep.get('osm_qos
 **OSM to'liqligi:** Toshkent shahrida {rep['toshkent_shahri_osm']} / {rep['toshkent_shahri_rasmiy']} = **{rep['osm_toliqlik_foiz']}%**.
 Oq dog' — "OSM'da bog'cha belgilanmagan hudud" ma'nosida.
 
+**Xaritada yo'q bog'chalar kimlar:** data.egov.uz ro'yxati 2024 yilga tegishli. Toshkent shahrida 2024 yakunida 1 047 ta,
+2025 yakunida 1 350 ta bog'cha bo'lgan (Statqo'm) — 303 tasi 2025 yilda ochilgan va 2024 ro'yxatida bo'lishi mumkin emas.
+Respublika bo'yicha rasmiy ro'yxatda 6 780 ta davlat bog'chasi bor, Hisob palatasi bo'yicha jami 7 225 ta — davlat ro'yxati ~94% to'liq.
+Demak, yetishmayotganlar asosan nodavlat va oilaviy bog'chalar.
+
+| Xulosa | Ishonchliligi |
+|---|---|
+| Talab qayerda o'sadi (signal) | to'liq — UzStat, hamma tuman |
+| Davlat bog'chasiga bosim | deyarli to'liq — davlat ro'yxati ~94% |
+| "Bog'cha yetarli" (yashil) | ishonchli — yangi bog'cha masofani faqat qisqartiradi |
+| "Bog'cha yo'q" (oq dog', tavsiya) | joyida tekshiriladi — yangi nodavlat bog'cha bo'lishi mumkin |
+
 **OSM ishonchliligi:** {rep.get('osm_mezon', '')}. Bundan oshgan tuman kulrang, tavsiya berilmaydi.
 
 **Bizning chegaralarimiz:** oq dog' ulushi < 10% yashil, 10–30% sariq, > 30% qizil; signal < 0,9 yashil, 0,9–1,1 sariq, > 1,1 qizil.
