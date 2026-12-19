@@ -73,7 +73,9 @@ DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 
 Sababi: nuqta OSM'dagi turar-joy (`landuse=residential`) poligoni ichida turibdi, lekin bu poligonlar yo'llar va temir yo'llarni ham o'z ichiga oladi. Shuning uchun tavsiya aniq bino manzili emas, **qidiruv hududining markazi** deb tushunilishi kerak.
 
-**Childcare.** OSM'dagi `amenity=childcare` obyektlari (2 ta) `data/raw/childcare.geojson` faylida alohida saqlanadi va hisob-kitobga kirmaydi.
+**Childcare.** OSM'dagi `amenity=childcare` obyektlari (2 ta) `data/raw/childcare.geojson` faylida alohida saqlanadi va hisob-kitobga kirmaydi. Ikkalasi xaritada tekshirildi:
+- "Chicco" (`node/4974767724`): bolalar mebeli do'koni, OSM'da xato teglangan.
+- "Color baby house" (`node/11807153406`): bolalar bog'chasi, lekin OSM'da `amenity=kindergarten` emas, `childcare` deb belgilangan.
 
 ## Tekshiruvlar
 - `python prepare.py` kirish fayllarining sha256 xeshini `data/raw/checksums.json` bilan solishtiradi.
