@@ -34,7 +34,7 @@ datanest/
 ## Jamoa
 DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 
-## Ma'lumot manbalari
+## Ma'lumot manbalari va litsenziyalar
 - siat.stat.uz: 561 (0–2 yosh), 2838 (3–5 yosh), 2026-01-01
 - OpenStreetMap: bog'chalar, tuman chegaralari, turar-joy hududlari
 - Statistika qo'mitasi press-relizi (2025 yakuni): Toshkent shahrida 1 350 ta bog'cha — OSM to'liqligini tekshirish uchun
@@ -45,3 +45,11 @@ DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 - **Tavsiya** — tumanlar signal bo'yicha tartiblanadi; har bir tumanda mavjud bog'chalardan eng uzoq (turar-joy) nuqta.
 - OSM dublikatlari: 50 m ichida va nomidagi raqami bir xil obyektlar birlashtiriladi.
 - Masofa to'g'ri chiziq bo'yicha; piyoda yo'l tarmog'i — keyingi bosqich.
+
+## Tekshiruvlar
+- `python prepare.py` kirish fayllarining sha256 xeshini `data/raw/checksums.json` bilan solishtiradi.
+- `python scripts/verify_sources.py` rasmiy siat fayllarini manbasidan qayta yuklab, `manbalar.csv` dagi xesh bilan solishtiradi.
+
+## Litsenziya va atribusiya
+Xarita ma'lumotlari © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+Statistika: O'zbekiston Respublikasi Milliy statistika qo'mitasi, siat.stat.uz.

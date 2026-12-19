@@ -16,6 +16,7 @@ Chiqish (data/processed/):
 
 Ishga tushirish:  python prepare.py
 """
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -82,18 +83,71 @@ def dedup(g):
             if j == i or j in removed:
                 continue
             a, b = row["raqam"], g.at[j, "raqam"]
-            if a is None or b is None or a == b:
+            if pd.isna(a) or pd.isna(b) or a == b:  # nomsiz/raqamsiz obyekt NaN bo'lib keladi
                 removed.add(j)
     return g.loc[keep].copy()
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_inputs(stats):
+    """Kirish fayllarining sha256 xeshini hisoblaydi va data/raw/checksums.json bilan solishtiradi.
+    Birinchi ishga tushganda fayl yaratiladi; keyin fayl o'zgarsa — ogohlantiradi."""
+    files = ["hududlar.csv", "bogchalar_rasmiy.csv", "bogchalar.geojson", "tumanlar.geojson", "turarjoy.geojson"]
+    now = {f: sha256(RAW / f) for f in files if (RAW / f).exists()}
+    ref_path = RAW / "checksums.json"
+    changed = []
+    if ref_path.exists():
+        ref = json.loads(ref_path.read_text(encoding="utf-8"))
+        changed = [f for f, h in now.items() if f in ref and ref[f] != h]
+        if changed:
+            print("⚠️ Kirish fayllari o'zgargan:", changed,
+                  "— agar bu ataylab yangilanish bo'lsa, data/raw/checksums.json ni o'chirib, qayta ishga tushiring.")
+    else:
+        ref_path.write_text(json.dumps(now, indent=2), encoding="utf-8")
+    stats["kirish_sha256"] = now
+    stats["ozgargan_fayllar"] = changed
+
+
+def load_official():
+    """data.egov.uz: Maktabgacha ta'lim agentligining rasmiy bog'chalar ro'yxati (1-017-0006 davlat, 1-017-0007 nodavlat).
+    Kutilgan ustunlar: lat, lon (majburiy); nomi, turi, orinlar (ixtiyoriy).
+    Kenglik/uzunlik almashib qolgan qatorlar avtomatik tuzatiladi (O'zbekistonda lat ~37–46, lon ~55–74)."""
+    path = RAW / "bogchalar_rasmiy.csv"
+    if not path.exists():
+        return None, {}
+    df = pd.read_csv(path)
+    df.columns = [c.strip().lower() for c in df.columns]
+    raw_n = len(df)
+    df["lat"] = pd.to_numeric(df["lat"], errors="coerce")
+    df["lon"] = pd.to_numeric(df["lon"], errors="coerce")
+    swap = df["lat"] > df["lon"]
+    df.loc[swap, ["lat", "lon"]] = df.loc[swap, ["lon", "lat"]].values
+    ok = df["lat"].between(37, 46) & df["lon"].between(55, 74)
+    df = df[ok].copy()
+    g = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df["lon"], df["lat"]), crs="EPSG:4326").to_crs(METRIC_CRS)
+    g["nom"] = g["nomi"] if "nomi" in g else None
+    g["manba"] = "rasmiy"
+    info = {"rasmiy_xom": raw_n, "rasmiy_koordinata_almashgan": int(swap.sum()),
+            "rasmiy_koordinatasi_yaroqsiz": int((~ok).sum())}
+    return g, info
 
 
 def main():
     hud = pd.read_csv(RAW / "hududlar.csv")
     stats = {}
+    check_inputs(stats)
 
     # --- Tumanlar ---
     t = gpd.read_file(RAW / "tumanlar.geojson")
     t = t[t.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
+    t["geometry"] = t.geometry.make_valid()  # OSM'dagi noto'g'ri poligonlar union/dissolve'ni buzmasin
     t["soato"] = t.apply(match_soato, axis=1)
     t = t[t["soato"].notna()].copy()
     t["soato"] = t["soato"].astype(int)
@@ -112,7 +166,23 @@ def main():
     g = dedup(g.reset_index(drop=True))
     stats["toza"] = len(g)
     stats["dublikat"] = stats["qamrov_ichida_xom"] - stats["toza"]
-    shahar = int((g["soato"] // 1000 == 1726).sum())
+    g["manba"] = "osm"
+
+    # Rasmiy ro'yxat bo'lsa — asosiy manba; OSM'dan faqat rasmiy nuqtadan 100 m dan uzoqdagilari qo'shiladi
+    off, info = load_official()
+    stats.update(info)
+    if off is not None:
+        off = gpd.sjoin(off, t, how="inner", predicate="within").drop(columns="index_right")
+        stats["rasmiy_qamrovda"] = len(off)
+        near = off.buffer(100).union_all() if len(off) else None
+        osm_extra = g[~g.within(near)] if near is not None else g
+        stats["osm_qoshimcha"] = len(osm_extra)
+        keep = ["nom", "raqam", "soato", "manba", "geometry"] + (["orinlar"] if "orinlar" in off else [])
+        off["raqam"] = off["nom"].apply(extract_number)
+        g = pd.concat([off[[c for c in keep if c in off]], osm_extra], ignore_index=True)
+        g = gpd.GeoDataFrame(g, geometry="geometry", crs=METRIC_CRS)
+    stats["jami_bogcha"] = len(g)
+    shahar = int((g["soato"].astype(int) // 1000 == 1726).sum())
     stats["toshkent_shahri_osm"] = shahar
     stats["toshkent_shahri_rasmiy"] = RASMIY_BOGCHA_TOSHKENT
     stats["osm_toliqlik_foiz"] = round(100 * shahar / RASMIY_BOGCHA_TOSHKENT, 1)
@@ -122,6 +192,7 @@ def main():
     if tj_path.exists():
         tj = gpd.read_file(tj_path)
         tj = tj[tj.geom_type.isin(["Polygon", "MultiPolygon"])].to_crs(METRIC_CRS)
+        tj["geometry"] = tj.geometry.make_valid()  # OSM'da noto'g'ri poligonlar bor
         tj_union = tj.union_all()
         stats["turarjoy_filtri"] = True
     else:
@@ -149,24 +220,44 @@ def main():
     # --- Tuman ko'rsatkichlari (faqat rasmiy + o'lchangan) ---
     agg = pts.groupby("soato").agg(oq_dog_ulush=("oq_dog", "mean"), eng_uzoq_m=("eng_yaqin_m", "max"))
     agg["oq_dog_ulush"] = (agg["oq_dog_ulush"] * 100).round(1)
-    cnt = g.groupby("soato").size().rename("bogcha_osm")
+    cnt = g.groupby("soato").size().rename("bogcha_osm")  # nomi tarixiy: endi rasmiy + OSM
     df = t.merge(hud, on="soato", how="left").merge(agg, on="soato", how="left").merge(cnt, on="soato", how="left")
     df["bogcha_osm"] = df["bogcha_osm"].fillna(0).astype(int)
+    rasmiy_cnt = g[g["manba"] == "rasmiy"].groupby("soato").size().rename("bogcha_rasmiy")
+    df = df.merge(rasmiy_cnt, on="soato", how="left")
+    df["bogcha_rasmiy"] = df["bogcha_rasmiy"].fillna(0).astype(int)
+    if "orinlar" in g:  # rasmiy ro'yxatdagi sig'im — faqat ro'yxatdagi bog'chalar yig'indisi
+        orin = pd.to_numeric(g["orinlar"], errors="coerce").groupby(g["soato"]).sum(min_count=1).rename("orinlar_royxat")
+        df = df.merge(orin, on="soato", how="left")
     df["osish_signali"] = (df["yosh_0_2"] / df["yosh_3_5"]).round(2)  # rasmiy / rasmiy
     df["bola_3_5_per_bogcha_osm"] = (df["yosh_3_5"] / df["bogcha_osm"].replace(0, np.nan)).round()
 
+    # OSM ishonchliligi: tumanda OSM'dagi bitta bog'chaga to'g'ri keladigan 3–5 yoshli bolalar soni
+    # Toshkent shahri tumanlari medianasidan 3 barobar ko'p bo'lsa (yoki bog'cha 0 ta) — OSM bu tumanni
+    # yetarli qamramagan deb belgilaymiz: oq dog' va joy tavsiyasi bu tuman uchun ko'rsatilmaydi.
+    city = df["soato"] // 1000 == 1726
+    med = df.loc[city, "bola_3_5_per_bogcha_osm"].median()
+    df["osm_ishonchli"] = (df["bogcha_osm"] > 0) & (df["bola_3_5_per_bogcha_osm"] <= 3 * med)
+    stats["osm_mezon"] = f"3–5 yoshli bola / OSM bog'cha <= 3 x shahar medianasi ({med:.0f}) = {3 * med:.0f}"
+    stats["osm_ishonchsiz_tumanlar"] = df.loc[~df["osm_ishonchli"], "nomi"].tolist()
+
     # Ranglar (chegaralarimiz ochiq yoziladi)
     df["holat"] = pd.cut(df["oq_dog_ulush"], [-1, 10, 30, 101], labels=["yashil", "sariq", "qizil"]).astype(str)
+    df.loc[~df["osm_ishonchli"], "holat"] = "kulrang"  # ma'lumot yetarli emas
     df["holat_kelajak"] = pd.cut(df["osish_signali"], [0, 0.9, 1.1, 99], labels=["yashil", "sariq", "qizil"]).astype(str)
 
     # --- Nomzodlar: har tumanda bog'chadan eng uzoq nuqta ---
     idx = pts.groupby("soato")["eng_yaqin_m"].idxmax()
     cand = pts.loc[idx, ["soato", "eng_yaqin_m", "geometry"]].merge(
         df[["soato", "nomi", "osish_signali", "yosh_0_2", "yosh_3_5"]], on="soato")
+    cand = cand[cand["soato"].isin(df.loc[df["osm_ishonchli"], "soato"])]  # OSM ishonchsiz tumanlarga tavsiya yo'q
     cand = cand.sort_values("osish_signali", ascending=False)
+    # Filtr: eng uzoq nuqta ham 1 km ichida bo'lsa, tumanda oq dog' yo'q — tavsiya berilmaydi
+    stats["oq_dogsiz_tumanlar"] = cand.loc[cand["eng_yaqin_m"] <= RADIUS_M, "nomi"].tolist()
+    cand = cand[cand["eng_yaqin_m"] > RADIUS_M]
 
     df.to_crs("EPSG:4326").to_file(OUT / "tumanlar_metrika.geojson", driver="GeoJSON")
-    g.to_crs("EPSG:4326")[["nom", "raqam", "soato", "geometry"]].to_file(OUT / "bogchalar_toza.geojson", driver="GeoJSON")
+    g.to_crs("EPSG:4326")[["nom", "raqam", "soato", "manba", "geometry"]].to_file(OUT / "bogchalar_toza.geojson", driver="GeoJSON")
     gpd.GeoDataFrame(cand, crs=METRIC_CRS).to_crs("EPSG:4326").to_file(OUT / "nomzodlar.geojson", driver="GeoJSON")
     (OUT / "hisobot.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
 
