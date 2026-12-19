@@ -1,0 +1,24 @@
+osm_id,osm_nomi,osm_nomi_ru,soato,siat_nomi,usul,izoh
+relation/11071441,Toshkent Tumani,Ташкентский район,1727265,Toshkent tumani,"name, name:ru",
+relation/12030887,Yangi hayot Tumani,Янгихаётский район,1726292,Yangihayot tumani,name:ru,
+relation/17389398,Yangi Toshkent Tumani,Янгиташкентский район,,,,no name of this polygon is in mapping.yaml
+relation/1751444,Yashnobod Tumani,Яшнабадский район,1726290,Yashnobod tumani,name,
+relation/2434059,Uchtepa Tumani,Учтепинский район,1726262,Uchtepa tumani,"name, name:ru",
+relation/2439529,Shayhontohur Tumani,Шайхантахурский район,1726277,Shayxontoxur tumani,name:ru,
+relation/2441651,Olmazor Tumani,Алмазарский район,1726280,Olmazor tumani,"name, name:ru",
+relation/2441810,Chilonzor Tumani,Чиланзарский район,1726294,Chilonzor tumani,"name, name:ru",
+relation/2443769,Yakkasaroy Tumani,Яккасарайский район,1726287,Yakkasaroy tumani,"name, name:ru",
+relation/2447546,Sergeli tumani,Сергелийский район,1726283,Sirg‘ali tumani,name:ru,
+relation/2447560,Bektemir Tumani,Бектимирский район,1726264,Bektemir tumani,name,
+relation/2447634,Mirobod Tumani,Мирабадский район,1726273,Mirobod tumani,"name, name:ru",
+relation/2448072,Yunusobod Tumani,Юнусабадский район,1726266,Yunusobod tumani,"name, name:ru",
+relation/4060435,Zangiota Tumani,Зангиатинский район,1727237,Zangiota tumani,"name, name:ru",
+relation/5497131,Сарыағаш ауданы,Сарыагашский район,,,,no name of this polygon is in mapping.yaml
+relation/5620904,Mirzo Ulug‘bek Tumani,Мирзо-Улугбекский район,1726269,Mirzo Ulug‘bek tumani,name,
+relation/5745803,Qibray Tumani,Кибрайский район,1727248,Qibray tumani,"name, name:ru",
+relation/5745839,Yuqorichirchiq Tumani,Юкарычирчикский район,1727239,Yuqorichirchiq tumani,name,
+relation/5748378,O'rtachirchiq Tumani,Уртачирчикский район,1727253,O‘rtachirchiq tumani,"name, name:ru",
+relation/5748407,Yangiyo'l Tumani,Янгиюльский район,1727259,Yangiyo‘l tumani,"name, name:ru",
+relation/5748465,Quyichirchiq Tumani,Куйичирчикский район,1727233,Quyichirchiq tumani,"name, name:ru",
+relation/7163853,Yangiyo'l shahri,Янгиюль,1727424,Yangiyo‘lshahri,name (alias),
+relation/9210172,Келес ауданы,Келесский район,,,,no name of this polygon is in mapping.yaml

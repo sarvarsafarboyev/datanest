@@ -1,0 +1,59 @@
+# Table transcribed by hand from the press release PDF; values exactly as printed.
+file: manual/maktabgacha-talim-lotin-2025_p29489.pdf
+sha256: ae889580ec1e1b1f25313f3327ab1049e23081ab3d705ee14e263575ebf1615d
+published: "2026-09-30"
+period: "2025-12-31"
+page: 3
+table: "Maktabgacha ta'lim tashkilotlaridagi bolalar sonining hududlar kesimida taqsimlanishi (2025-yil yakuni bo'yicha, ming kishi)"
+column: "Jami bolalar soni"
+unit: thousand
+compares_with: tarbiyalanuvchilar
+rows:
+  - ["Oʻzbekiston Respublikasi", "2 533,3"]
+  - ["Qoraqalpogʻiston Resp.", "129,8"]
+  - ["Andijon viloyati", "263,8"]
+  - ["Buxoro viloyati", "139,7"]
+  - ["Jizzax viloyati", "114,6"]
+  - ["Qashqadaryo viloyati", "218,6"]
+  - ["Navoiy viloyati", "79,3"]
+  - ["Namangan viloyati", "225,4"]
+  - ["Samarqand viloyati", "288,9"]
+  - ["Surxondaryo viloyati", "195,9"]
+  - ["Sirdaryo viloyati", "68,9"]
+  - ["Toshkent viloyati", "183,0"]
+  - ["Fargʻona viloyati", "308,5"]
+  - ["Xorazm viloyati", "136,4"]
+  - ["Toshkent shahri", "180,4"]
+# Single figures printed outside the regional table; shown in the report for reference.
+# An entry with compares_with is checked against the record of that column and territory.
+references:
+  - label: "3-6 yoshli bolalar soni, 2026-yil 1-yanvar holatiga"
+    printed: "3 423"
+    unit: thousand
+    period: "2026-01-01"
+    page: 4
+    where: "footnote 1 under the coverage chart"
+    soato: "1700"
+  - label: "3-6 yoshli bolalarning maktabgacha ta'lim bilan qamrab olinishi, 2025-yil yakuni"
+    printed: "74,0"
+    unit: percent
+    period: "2025-12-31"
+    page: 5
+    where: "regional coverage table, row Oʻzbekiston Respublikasi, column Jami bolalar qamrovi"
+    soato: "1700"
+    compares_with: rasmiy_qamrov
+  - id: tashkent_city_preschools
+    label: "Faoliyat yuritayotgan maktabgacha ta'lim tashkilotlari soni, Toshkent shahri, 2025-yil yakuni"
+    printed: "1 350"
+    unit: organizations
+    period: "2025-12-31"
+    page: 2
+    where: "regional table of operating preschool organizations, row Toshkent shahri, column jami"
+    soato: "1726"
+  - label: "Shundan, oilaviy nodavlat maktabgacha ta'lim tashkilotlari soni, Toshkent shahri, 2025-yil yakuni"
+    printed: "105"
+    unit: organizations
+    period: "2025-12-31"
+    page: 2
+    where: "regional table of operating preschool organizations, row Toshkent shahri, column oilaviy nodavlat, jami"
+    soato: "1726"

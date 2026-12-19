@@ -1,0 +1,38 @@
+2-so'rov: Tuman chegaralari (boundary=administrative, admin_level=6)
+==================================================================
+
+Manba:        OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0)
+Xizmat:       Overpass API — https://overpass-api.de/api/interpreter
+              (overpass-turbo.eu shu xizmatga so'rov yuboradi)
+Olingan sana: 2026-12-19
+OSM ma'lumot holati (timestamp_osm_base): 2026-12-19T05:05:50Z
+Hudud (bbox): 41.15, 69.00, 41.50, 69.50
+
+So'rov matni
+------------
+[out:json][timeout:120];
+rel["boundary"="administrative"]["admin_level"="6"](41.15,69.00,41.50,69.50);
+out geom;
+
+admin_level=6 birinchi urinishdayoq to'g'ri natija berdi (5 yoki 7 kerak bo'lmadi).
+
+Natija
+------
+Overpass qaytargan relation'lar: 24
+GeoJSON'ga o'tgan tumanlar:      23
+
+Chiqarib tashlangan 1 ta: relation 2666276 "Matbuotchilar ko'chasi".
+Bu tuman emas, OSM'da admin_level=6 bilan xato teglangan ko'cha
+(type=street), poligon chegarasi yo'q.
+
+Toshkent shahri tumanlari (12): Bektemir, Chilonzor, Mirobod, Mirzo Ulug'bek,
+  Olmazor, Sergeli, Shayxontohur, Uchtepa, Yakkasaroy, Yangihayot,
+  Yashnobod, Yunusobod
+Qo'shimcha: Yangi Toshkent tumani (OSM'da shahar tumani sifatida bor)
+Toshkent tumani (viloyat): bor
+Bbox'ga tushgan qo'shni hududlar (9): Zangiota, Qibray, Yuqorichirchiq,
+  O'rtachirchiq, Quyichirchiq, Yangiyo'l tumani, Yangiyo'l shahri,
+  Saryog'och (Qozog'iston), Keles (Qozog'iston)
+
+GeoJSON'ga o'girish: har bir relation'ning outer/inner chegara yo'llari
+bitta poligonga yig'ildi (convert.js). Natija fayli: tumanlar.geojson
