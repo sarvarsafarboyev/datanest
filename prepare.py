@@ -122,6 +122,7 @@ def main():
     if tj_path.exists():
         tj = gpd.read_file(tj_path)
         tj = tj[tj.geom_type.isin(["Polygon", "MultiPolygon"])].to_crs(METRIC_CRS)
+        tj["geometry"] = tj.geometry.make_valid()  # OSM'da 2 ta noto'g'ri chizilgan relation bor
         tj_union = tj.union_all()
         stats["turarjoy_filtri"] = True
     else:
