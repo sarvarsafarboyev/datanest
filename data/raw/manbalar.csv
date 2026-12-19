@@ -1,0 +1,8 @@
+kod,ustun,manba_nomi,havola,sana,sha256
+S1,yosh_0_2,SIAT 561 (2.01.02.0006): 0-2 yoshli doimiy aholi soni,https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_561.xlsx,2026-01-01,679894c5f988f909760949ef3c7709c4988cba51251ac83c13aea1b770f15d67
+S1,yosh_3_5,SIAT 2838 (2.01.02.3410): 3-5 yoshli doimiy aholi soni,https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_2838.xlsx,2026-01-01,ef000116a5cc22c700b0b99ce3fd60cba67d8363027361c0f6fe68706c3bfd11
+S1,yosh_6_7,SIAT 589 (2.01.02.0008): 6-7 yoshli doimiy aholi soni,https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_589.xlsx,2026-01-01,6ae2e926e2053ad1665f445f8064541d7cefd5d1db33f8f150bc9bb4c0a9d62c
+S2,orinlar,SIAT 1420 (2.04.01.0011): Maktabgacha ta'lim tashkilotlaridagi o'rinlar soni (jami),https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_1420.xlsx,2024-12-31,291c19bb42cebff4a1970dae07290fda4c4a9454381e3d657abaeda2ef2b7fb7
+S2,tarbiyalanuvchilar,SIAT 1413 (2.04.01.0021): Maktabgacha ta'lim tashkilotlarida tarbiyalanuvchilar soni (jami),https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_1413.xlsx,2025-12-31,0aa00587ab49ab42eef4bab97a80e9a455d91e0cd2f53616d28841ecd0d605e7
+S3,tarbiyalanuvchilar,"Statqo'm press-relizi ""Maktabgacha ta'lim"" (2026-09-30), 3-sahifa, ming kishi; tasdiqlovchi manba",https://stat.uz/img/news/maktabgacha-talim-lotin-2025_p29489.pdf,2025-12-31,ae889580ec1e1b1f25313f3327ab1049e23081ab3d705ee14e263575ebf1615d
+S4,rasmiy_qamrov,"SIAT 767 (2.04.01.0028): 3-6 yoshli bolalarni maktabgacha ta'lim bilan qamrab olinishi (yil oxiriga, foizda)",https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_767.xlsx,2025-12-31,21977529c0863951dc0975dd586ba46ce74a3fdfa93042d5f9160e697be597d8

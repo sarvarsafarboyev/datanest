@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Generated data (python prepare.py bilan qayta yaratiladi)
+data/processed/
+
+# Katta xom javoblar
+*_raw.json
+
+# Editor files
+.cursor/
+.vscode/
+.idea/
+*.log
+.DS_Store
