@@ -50,9 +50,14 @@ DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 
 2026-12-19 holatiga qo'lda tekshirildi: Yandex/Google xarita va sun'iy yo'ldosh rasmlari bo'yicha.
 
-**OSM to'liqligi.** Toshkent shahrida OSM'da 471 ta bog'cha bor, rasmiy son esa 1 350 ta (Statqo'm, 2025 yakuni). Demak OSM rasmiy sonning **34,9%** ini qamraydi. Shuning uchun "oq dog'" deganda bog'cha yo'q hudud emas, *OSM'da bog'cha belgilanmagan hudud* tushuniladi. Toshkent tumanida OSM'da atigi 4 ta bog'cha bor, shuning uchun bu tuman uchun tavsiya berilmaydi.
+**Xarita to'liqligi.** Rasmiy son: Toshkent shahrida 1 350 ta bog'cha (Statqo'm, 2025 yakuni).
+- Faqat OSM (`amenity=kindergarten`): 471 ta, ya'ni **34,9%**.
+- data.egov.uz rasmiy ro'yxati (egov_0006 davlat, egov_0007 nodavlat) qo'shilgach: **50,1%**.
+- "Yashirin" OSM bog'chalari (quyida) ham qo'shilgach: **50,7%**.
 
-**Tozalash.** OSM'dan 534 ta xom obyekt olindi, ulardan 488 tasi qamrov hududi ichida. Dublikatlar birlashtirilgach **475 ta** qoldi (13 ta dublikat).
+Demak xaritada bog'chalarning taxminan yarmi bor. Shuning uchun "oq dog'" deganda bog'cha yo'q hudud emas, *ma'lumotlarda bog'cha belgilanmagan hudud* tushuniladi. Rasmiy ro'yxat qo'shilgach, Toshkent tumanidagi bog'chalar soni 4 tadan 64 taga oshdi va endi "ma'lumoti ishonchsiz" tuman qolmadi.
+
+**OSM tozalash.** OSM'dan 534 ta xom obyekt olindi, ulardan 488 tasi qamrov hududi ichida. Dublikatlar birlashtirilgach **475 ta** qoldi (13 ta dublikat).
 
 **Bog'cha nuqtalari to'g'rimi.** Tasodifiy 10 ta nuqta tanlandi (`random_state=19`) va xaritada tekshirildi: **10/10 haqiqatan bog'cha**.
 
@@ -62,7 +67,13 @@ DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 - `prepare.py` dagi dedup natijasi qo'lda tekshiruv bilan **15/15 mos**.
 - Ma'lum kamchilik: ba'zi juftlarda nomli obyekt o'rniga nomsiz obyekt qolgan ("№389", "412-chi"). Bog'chalar soni bunga bog'liq emas, faqat xaritadagi tooltip'da nom chiqmaydi.
 
-**Tavsiya nuqtalari turar-joydami.** Ilovadagi 11 ta tavsiya nuqtasi sun'iy yo'ldosh rasmida tekshirildi: **7 tasi turar-joyda**, 4 tasi shubhali:
+**"Yashirin" bog'chalar.** Ba'zi bog'chalarda OSM'da `amenity=kindergarten` tegi yo'q, lekin bino turi (`building=kindergarten`) yoki nomidan bog'cha ekani ko'rinadi. So'rov: `scripts/sorov_5_yashirin.txt`.
+- **252 ta** obyekt topildi.
+- **25 tasi o'chirildi:** 17 ta avtobus bekati ("…bog'chasi bekati"), 7 ta ko'cha ("Bog'cha ko'chasi") va 1 ta idora ("BMTTD Vakolatxonasi").
+- Qolgan **227 tasi** `data/raw/bogchalar_qoshimcha.geojson` faylida. Ularning ko'pi mavjud bog'chalarning bino konturlari va dublikat sifatida avtomatik olib tashlanadi.
+- Xaritaga **8 ta yangi bog'cha** qo'shildi (741 → 749). Ular xaritada ko'z bilan tekshirildi: 6 tasi bog'cha, 1 tasi idora (o'chirildi), 1 tasi noaniq. Noaniq obyekt `way/479716475` qoldirildi, chunki OSM'da `building=kindergarten` tegi bor.
+
+**Tavsiya nuqtalari turar-joydami.** Birinchi versiyadagi 11 ta tavsiya nuqtasi sun'iy yo'ldosh rasmida tekshirildi: **7 tasi turar-joyda**, 4 tasi shubhali:
 
 | Tuman | Koordinata | Joyida nima bor |
 |---|---|---|
@@ -72,6 +83,12 @@ DataNest — Sarvar Safarboyev, Diyorbek, Abdukamol (TATU, Dasturiy injiniring)
 | Yakkasaroy | 41.29782, 69.24712 | kichik yo'l |
 
 Sababi: nuqta OSM'dagi turar-joy (`landuse=residential`) poligoni ichida turibdi, lekin bu poligonlar yo'llar va temir yo'llarni ham o'z ichiga oladi. Shuning uchun tavsiya aniq bino manzili emas, **qidiruv hududining markazi** deb tushunilishi kerak.
+
+Rasmiy ro'yxat qo'shilgach, tavsiyalar o'zgardi. Yangi ro'yxatdagi ikki chekka nuqta ham tekshirildi, ikkalasi **turar-joyda**:
+- Toshkent tumani: 41.46688, 69.35554
+- Yashnobod: 41.29738, 69.40479
+
+Uchtepa nuqtasi (41.26740, 69.12285) yangi ro'yxatda ham bor.
 
 **Childcare.** OSM'dagi `amenity=childcare` obyektlari (2 ta) `data/raw/childcare.geojson` faylida alohida saqlanadi va hisob-kitobga kirmaydi. Ikkalasi xaritada tekshirildi:
 - "Chicco" (`node/4974767724`): bolalar mebeli do'koni, OSM'da xato teglangan.
