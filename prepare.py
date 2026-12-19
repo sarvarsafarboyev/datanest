@@ -141,6 +141,8 @@ def load_official():
     if "orinlar" in g and g["orinlar"].notna().sum() == 0:
         g = g.drop(columns="orinlar")
     g["manba"] = "rasmiy"
+    tur = g["turi"].astype(str).str.strip().str.lower() if "turi" in g else pd.Series("", index=g.index)
+    g["turi"] = np.where(tur.str.startswith("nodavlat"), "nodavlat", np.where(tur.str.startswith("davlat"), "davlat", "noma'lum"))
     info = {"rasmiy_xom": raw_n, "rasmiy_koordinata_almashgan": int(swap.sum()) + oldin_tuzatilgan,
             "rasmiy_koordinatasi_yaroqsiz": int((~ok).sum())}
     return g, info
@@ -185,6 +187,7 @@ def main():
     stats["toza"] = len(g)
     stats["dublikat"] = stats["qamrov_ichida_xom"] - stats["toza"]
     g["manba"] = "osm"
+    g["turi"] = "noma'lum"  # OSM'da bog'cha turi ishonchli belgilanmagan
 
     # Rasmiy ro'yxat bo'lsa — asosiy manba; OSM'dan faqat rasmiy nuqtadan 100 m dan uzoqdagilari qo'shiladi
     off, info = load_official()
@@ -195,7 +198,7 @@ def main():
         near = off.buffer(100).union_all() if len(off) else None
         osm_extra = g[~g.within(near)] if near is not None else g
         stats["osm_qoshimcha"] = len(osm_extra)
-        keep = ["nom", "raqam", "soato", "manba", "geometry"] + (["orinlar"] if "orinlar" in off else [])
+        keep = ["nom", "raqam", "soato", "manba", "turi", "geometry"] + (["orinlar"] if "orinlar" in off else [])
         off["raqam"] = off["nom"].apply(extract_number)
         g = pd.concat([off[[c for c in keep if c in off]], osm_extra], ignore_index=True)
         g = gpd.GeoDataFrame(g, geometry="geometry", crs=METRIC_CRS)
@@ -244,6 +247,12 @@ def main():
     rasmiy_cnt = g[g["manba"] == "rasmiy"].groupby("soato").size().rename("bogcha_rasmiy")
     df = df.merge(rasmiy_cnt, on="soato", how="left")
     df["bogcha_rasmiy"] = df["bogcha_rasmiy"].fillna(0).astype(int)
+    for tur in ["davlat", "nodavlat"]:  # faqat rasmiy ro'yxat bo'yicha (OSM'da tur yo'q)
+        c = g[g["turi"] == tur].groupby("soato").size().rename(f"bogcha_{tur}")
+        df = df.merge(c, on="soato", how="left")
+        df[f"bogcha_{tur}"] = df[f"bogcha_{tur}"].fillna(0).astype(int)
+    df["davlat_ulush_foiz"] = (100 * df["bogcha_davlat"] / (df["bogcha_davlat"] + df["bogcha_nodavlat"]).replace(0, np.nan)).round(1)
+    df["bola_3_5_per_davlat"] = (df["yosh_3_5"] / df["bogcha_davlat"].replace(0, np.nan)).round()
     if "orinlar" in g:  # rasmiy ro'yxatdagi sig'im — faqat ro'yxatdagi bog'chalar yig'indisi
         orin = pd.to_numeric(g["orinlar"], errors="coerce").groupby(g["soato"]).sum(min_count=1).rename("orinlar_royxat")
         df = df.merge(orin, on="soato", how="left")
@@ -301,7 +310,16 @@ def main():
             cand.loc[cand.within(ok.buffer(300).union_all()), "tekshiruv"] = "tasdiqlandi (sun'iy yo'ldosh)"
 
     df.to_crs("EPSG:4326").to_file(OUT / "tumanlar_metrika.geojson", driver="GeoJSON")
-    g.to_crs("EPSG:4326")[["nom", "raqam", "soato", "manba", "geometry"]].to_file(OUT / "bogchalar_toza.geojson", driver="GeoJSON")
+    g.to_crs("EPSG:4326")[["nom", "raqam", "soato", "manba", "turi", "geometry"]].to_file(OUT / "bogchalar_toza.geojson", driver="GeoJSON")
+    # Ochiq ma'lumotni qaytarish: tozalangan, birlashtirilgan ro'yxat (ODbL — OSM qismi tufayli)
+    w = g.to_crs("EPSG:4326")
+    ochiq = pd.DataFrame({
+        "nomi": w["nom"], "turi": w["turi"],
+        "manba": w["manba"].map({"rasmiy": "data.egov.uz (Maktabgacha ta'lim agentligi)", "osm": "OpenStreetMap"}),
+        "lat": w.geometry.y.round(6), "lon": w.geometry.x.round(6), "tuman_soato": w["soato"].astype(int),
+    }).merge(df[["soato", "nomi"]].rename(columns={"soato": "tuman_soato", "nomi": "tuman"}), on="tuman_soato", how="left")
+    ochiq.to_csv(OUT / "bogchalar_ochiq.csv", index=False, encoding="utf-8")
+    stats["ochiq_fayl_qatorlar"] = len(ochiq)
     gpd.GeoDataFrame(cand, crs=METRIC_CRS).to_crs("EPSG:4326").to_file(OUT / "nomzodlar.geojson", driver="GeoJSON")
     (OUT / "hisobot.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -65,14 +65,21 @@ def add_districts(m, color_col, fields, aliases):
     ).add_to(m)
 
 
+TUR_RANG = {"davlat": "#2f855a", "nodavlat": "#805ad5", "noma'lum": "#2b6cb0"}
+TUR_LEGEND = [(TUR_RANG["davlat"], "davlat bog'chasi"), (TUR_RANG["nodavlat"], "nodavlat bog'chasi"),
+              (TUR_RANG["noma'lum"], "turi noma'lum (OSM)")]
+
+
 def add_kindergartens(m, radius):
     for _, r in k.iterrows():
         if radius:
             folium.Circle([r.geometry.y, r.geometry.x], radius=1000, color="#2b6cb0", weight=0,
                           fill=True, fill_opacity=0.12).add_to(m)
-        col = "#2f855a" if r.get("manba") == "rasmiy" else "#2b6cb0"
+        tur = r.get("turi") or "noma'lum"
+        col = TUR_RANG.get(tur, TUR_RANG["noma'lum"])
+        manba = "rasmiy ro'yxat" if r.get("manba") == "rasmiy" else "OSM"
         folium.CircleMarker([r.geometry.y, r.geometry.x], radius=2.5, color=col, fill=True, fill_opacity=0.9,
-                            tooltip=f"{r.get('nom') or 'Bog`cha'} ({'rasmiy ro`yxat' if r.get('manba') == 'rasmiy' else 'OSM'})").add_to(m)
+                            tooltip=f"{r.get('nom') or 'Nomsiz bog`cha'} · {tur} · {manba}").add_to(m)
 
 
 def legend(items):
@@ -127,7 +134,7 @@ with tab2:
         add_kindergartens(m, radius)
         st_folium(m, height=560, use_container_width=True, returned_objects=[], key="map2")
         legend([(RANG["yashil"], "oq dog' < 10%"), (RANG["sariq"], "10–30%"), (RANG["qizil"], "> 30%"),
-                (RANG["kulrang"], "ma'lumot yetarli emas"), ("#2f855a", "bog'cha: rasmiy ro'yxat"), ("#2b6cb0", "bog'cha: OSM")])
+                (RANG["kulrang"], "ma'lumot yetarli emas")] + TUR_LEGEND)
     with right:
         st.markdown("""
 **Qanday hisoblanadi**
@@ -142,6 +149,15 @@ with tab2:
         rt = t[["nomi", "bogcha_osm", "oq_dog_ulush"]].sort_values("oq_dog_ulush", ascending=False)
         st.dataframe(rt.rename(columns={"nomi": "Tuman", "bogcha_osm": "Bog'cha (xaritada)", "oq_dog_ulush": "Oq dog', %"}),
                      hide_index=True, width="stretch")
+        if "bogcha_davlat" in t:
+            st.markdown("**Davlat va nodavlat bog'chalar** (rasmiy ro'yxat bo'yicha)")
+            tt = t[["nomi", "bogcha_davlat", "bogcha_nodavlat", "davlat_ulush_foiz", "yosh_3_5", "bola_3_5_per_davlat"]]
+            st.dataframe(tt.sort_values("bola_3_5_per_davlat", ascending=False).rename(columns={
+                "nomi": "Tuman", "bogcha_davlat": "Davlat", "bogcha_nodavlat": "Nodavlat",
+                "davlat_ulush_foiz": "Davlat ulushi, %", "yosh_3_5": "3–5 yoshli bolalar",
+                "bola_3_5_per_davlat": "3–5 yoshli bola / 1 davlat bog'chasi"}), hide_index=True, width="stretch")
+            st.caption("Rasmiy ro'yxat Toshkent shahridagi bog'chalarning bir qismini qamraydi; nisbat ro'yxatdagi "
+                       "davlat bog'chalari bo'yicha. Yuqori qiymat — davlat bog'chasiga bosim katta.")
 
 # ---------------- 3. 3 yildan keyin ----------------
 with tab3:
@@ -234,20 +250,33 @@ with tab5:
                 dist = sorted((haversine_m(lat, lon, r.geometry.y, r.geometry.x), r.get("nom") or "Nomsiz bog'cha")
                               for _, r in k.iterrows())
                 within = [x for x in dist if x[0] <= 1000]
+                tur_soni = {}
+                for _, r in k.iterrows():
+                    if haversine_m(lat, lon, r.geometry.y, r.geometry.x) <= 1000:
+                        tr = r.get("turi") or "noma'lum"
+                        tur_soni[tr] = tur_soni.get(tr, 0) + 1
+                davlat_d = [haversine_m(lat, lon, r.geometry.y, r.geometry.x) for _, r in k.iterrows() if r.get("turi") == "davlat"]
                 st.subheader(f"{lat:.5f}, {lon:.5f}")
                 a1, a2 = st.columns(2)
                 a1.metric("Tuman", d["nomi"])
                 a2.metric("Tuman signali (0–2 / 3–5)", d["osish_signali"])
                 a3, a4 = st.columns(2)
-                a3.metric("1 km ichida bog'chalar (OSM)", len(within))
+                a3.metric("1 km ichida bog'chalar", len(within))
                 a4.metric("Eng yaqin bog'cha", f"{dist[0][0] / 1000:.2f} km" if dist else "—")
+                b1, b2, b3 = st.columns(3)
+                b1.metric("shundan davlat", tur_soni.get("davlat", 0))
+                b2.metric("nodavlat", tur_soni.get("nodavlat", 0))
+                b3.metric("turi noma'lum", tur_soni.get("noma'lum", 0))
+                st.caption(f"Eng yaqin davlat bog'chasi: {min(davlat_d) / 1000:.2f} km" if davlat_d else "")
                 if not bool(d.get("osm_ishonchli", True)):
                     st.warning("Bu tumanda Xaritada bog'chalar yetarli emas — masofalar ishonchsiz.")
                 if within:
                     st.caption("1 km ichidagi bog'chalar: " + "; ".join(f"{n} ({m_:.0f} m)" for m_, n in within[:10]))
                 report = pd.DataFrame([{
                     "lat": round(lat, 5), "lon": round(lon, 5), "tuman": d["nomi"], "soato": d["soato"],
-                    "bogchalar_1km_osm": len(within),
+                    "bogchalar_1km": len(within), "davlat_1km": tur_soni.get("davlat", 0),
+                    "nodavlat_1km": tur_soni.get("nodavlat", 0), "turi_nomalum_1km": tur_soni.get("noma'lum", 0),
+                    "eng_yaqin_davlat_bogcha_m": round(min(davlat_d)) if davlat_d else None,
                     "eng_yaqin_bogcha_m": round(dist[0][0]) if dist else None,
                     "eng_yaqin_bogcha_nomi": dist[0][1] if dist else None,
                     "tuman_yosh_0_2": d["yosh_0_2"], "tuman_yosh_3_5": d["yosh_3_5"],
@@ -261,6 +290,20 @@ with tab5:
 # ---------------- 6. Manbalar va usul ----------------
 with tab6:
     st.header("Manbalar va usul — hammasi ochiq, taxmin yo'q")
+    ochiq_path = DATA / "bogchalar_ochiq.csv"
+    if ochiq_path.exists():
+        st.subheader("Ochiq ma'lumotni tuzatib qaytaramiz")
+        st.markdown(f"""
+Rasmiy ro'yxatning **{rep.get('rasmiy_xom', '—')}** yozuvidan **{rep.get('rasmiy_koordinata_almashgan', 0)}** tasida kenglik va uzunlik almashgan edi —
+tuzatildi. OSM bilan birlashtirildi, dublikatlar olib tashlandi: **{rep.get('ochiq_fayl_qatorlar', '—')}** ta bog'cha, nomi, turi, manbasi va
+koordinatasi bilan. Litsenziya: ODbL (OpenStreetMap qismi tufayli) — manbalarni ko'rsatgan holda erkin foydalaning.
+""")
+        oc = ochiq_path.read_bytes()
+        st.download_button("Tozalangan bog'chalar ro'yxati (CSV)", oc, file_name="toshkent_bogchalar_tozalangan.csv",
+                           mime="text/csv")
+        st.download_button("Xarita uchun (GeoJSON)", (DATA / "bogchalar_toza.geojson").read_bytes(),
+                           file_name="toshkent_bogchalar_tozalangan.geojson", mime="application/geo+json")
+        st.divider()
     st.markdown(f"""
 | Nima | Manba | Sana |
 |---|---|---|
