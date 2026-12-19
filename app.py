@@ -90,7 +90,7 @@ def haversine_m(lat1, lon1, lat2, lon2):
 
 # ---------------- Sarlavha ----------------
 st.title("🪺 Ehtiyoj xaritasi")
-st.caption("DataNest · Toshkent shahri (12 tuman) va Toshkent tumani · faqat rasmiy statistika va OpenStreetMap o'lchovlari")
+st.caption("DataNest · Toshkent shahri (12 tuman) va Toshkent tumani · UzStat statistikasi, data.egov.uz rasmiy bog'chalar ro'yxati va OpenStreetMap")
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
     ["1. Muammo", "2. Bugun", "3. 3 yildan keyin", "4. Qayerga qurish", "5. Manzil tahlili", "6. Manbalar va usul"])
@@ -197,11 +197,16 @@ with tab4:
         tbl = top.assign(km=(top["eng_yaqin_m"] / 1000).round(1), lat=top.geometry.y.round(5),
                          lon=top.geometry.x.round(5))
         tbl.insert(0, "#", range(1, len(tbl) + 1))
-        st.dataframe(tbl[["#", "nomi", "osish_signali", "km", "lat", "lon"]].rename(columns={
-            "nomi": "Tuman", "osish_signali": "Signal", "km": "Eng yaqin bog'cha, km"}),
+        cols = ["#", "nomi", "osish_signali", "km", "lat", "lon"] + (["tekshiruv"] if "tekshiruv" in tbl else [])
+        st.dataframe(tbl[cols].rename(columns={
+            "nomi": "Tuman", "osish_signali": "Signal", "km": "Eng yaqin bog'cha, km", "tekshiruv": "Joyida tekshiruv"}),
             hide_index=True, width="stretch")
         if rep.get("oq_dogsiz_tumanlar"):
             st.caption("Oq dog' yo'q (hamma joyda 1 km ichida bog'cha bor): " + ", ".join(rep["oq_dogsiz_tumanlar"]))
+        if rep.get("birlashtirilgan_nomzodlar"):
+            st.caption("Bir-biridan 1 km ichidagi nuqtalar bitta joy deb olindi: " + "; ".join(rep["birlashtirilgan_nomzodlar"]))
+        if rep.get("tekshiruv_rad_etilgan"):
+            st.caption("Sun'iy yo'ldosh rasmida tekshirilib rad etilgan nuqtalar (keyingi eng uzoq nuqta olindi): " + "; ".join(rep["tekshiruv_rad_etilgan"]))
         if rep.get("osm_ishonchsiz_tumanlar"):
             st.caption("Bog'chalar ma'lumoti yetarli emas, tavsiya berilmadi: " + ", ".join(rep["osm_ishonchsiz_tumanlar"]))
 
@@ -288,4 +293,4 @@ tumanlar bo'yicha o'rinlar soni ochiq manbalarda yo'q (siat 1420 faqat viloyat d
 
 st.divider()
 st.caption("Xarita ma'lumotlari © OpenStreetMap contributors, ODbL (openstreetmap.org/copyright). "
-           "Statistika: O'zbekiston Respublikasi Milliy statistika qo'mitasi (siat.stat.uz).")
+           "Statistika: O'zbekiston Respublikasi Milliy statistika qo'mitasi (siat.stat.uz). Bog'chalar ro'yxati: Maktabgacha ta'lim agentligi, data.egov.uz.")

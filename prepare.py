@@ -99,7 +99,7 @@ def sha256(path):
 def check_inputs(stats):
     """Kirish fayllarining sha256 xeshini hisoblaydi va data/raw/checksums.json bilan solishtiradi.
     Birinchi ishga tushganda fayl yaratiladi; keyin fayl o'zgarsa — ogohlantiradi."""
-    files = ["hududlar.csv", "bogchalar_rasmiy.csv", "bogchalar.csv", "bogchalar.geojson", "bogchalar_qoshimcha.geojson", "tumanlar.geojson", "turarjoy.geojson"]
+    files = ["hududlar.csv", "bogchalar_rasmiy.csv", "bogchalar.csv", "bogchalar.geojson", "bogchalar_qoshimcha.geojson", "tekshiruv.csv", "tumanlar.geojson", "turarjoy.geojson"]
     now = {f: sha256(RAW / f) for f in files if (RAW / f).exists()}
     ref_path = RAW / "checksums.json"
     changed = []
@@ -264,6 +264,17 @@ def main():
     df.loc[~df["osm_ishonchli"], "holat"] = "kulrang"  # ma'lumot yetarli emas
     df["holat_kelajak"] = pd.cut(df["osish_signali"], [0, 0.9, 1.1, 99], labels=["yashil", "sariq", "qizil"], right=False).astype(str)
 
+    # --- Joyida tekshiruv natijalari (sun'iy yo'ldosh rasmi bo'yicha qo'lda): data/raw/tekshiruv.csv ---
+    # ustunlar: lat, lon, holat (tasdiqlandi / rad), izoh. "rad" nuqtaning 300 m atrofi nomzod bo'lmaydi.
+    tek = None
+    if (RAW / "tekshiruv.csv").exists():
+        tdf = pd.read_csv(RAW / "tekshiruv.csv")
+        tek = gpd.GeoDataFrame(tdf, geometry=gpd.points_from_xy(tdf["lon"], tdf["lat"]), crs="EPSG:4326").to_crs(METRIC_CRS)
+        rad = tek[tek["holat"].str.strip() == "rad"]
+        if len(rad):
+            pts = pts[~pts.within(rad.buffer(300).union_all())]
+        stats["tekshiruv_rad_etilgan"] = rad["izoh"].fillna("").tolist()
+
     # --- Nomzodlar: har tumanda bog'chadan eng uzoq nuqta ---
     idx = pts.groupby("soato")["eng_yaqin_m"].idxmax()
     cand = pts.loc[idx, ["soato", "eng_yaqin_m", "geometry"]].merge(
@@ -273,6 +284,21 @@ def main():
     # Filtr: eng uzoq nuqta ham 1 km ichida bo'lsa, tumanda oq dog' yo'q — tavsiya berilmaydi
     stats["oq_dogsiz_tumanlar"] = cand.loc[cand["eng_yaqin_m"] <= RADIUS_M, "nomi"].tolist()
     cand = cand[cand["eng_yaqin_m"] > RADIUS_M]
+    # Bir-biridan 1 km ichidagi nomzodlar — bitta joy: signali yuqori tumandagisi qoladi
+    keep, birlash = [], []
+    for i, r in cand.iterrows():
+        yaqin = [k for k in keep if cand.at[k, "geometry"].distance(r.geometry) <= RADIUS_M]
+        if yaqin:
+            birlash.append(f"{r['nomi']} → {cand.at[yaqin[0], 'nomi']}")
+        else:
+            keep.append(i)
+    cand = cand.loc[keep]
+    stats["birlashtirilgan_nomzodlar"] = birlash
+    cand["tekshiruv"] = "tekshirilmagan"
+    if tek is not None:
+        ok = tek[tek["holat"].str.strip() == "tasdiqlandi"]
+        if len(ok):
+            cand.loc[cand.within(ok.buffer(300).union_all()), "tekshiruv"] = "tasdiqlandi (sun'iy yo'ldosh)"
 
     df.to_crs("EPSG:4326").to_file(OUT / "tumanlar_metrika.geojson", driver="GeoJSON")
     g.to_crs("EPSG:4326")[["nom", "raqam", "soato", "manba", "geometry"]].to_file(OUT / "bogchalar_toza.geojson", driver="GeoJSON")
