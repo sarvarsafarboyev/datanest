@@ -137,10 +137,10 @@ with tab2:
 - Tuman rangi = oq dog' katakchalari ulushi.
 """)
         if rep.get("osm_ishonchsiz_tumanlar"):
-            st.warning("OSM'da bog'chalar yetarli belgilanmagan: " + ", ".join(rep["osm_ishonchsiz_tumanlar"])
+            st.warning("Xaritada bog'chalar yetarli emas: " + ", ".join(rep["osm_ishonchsiz_tumanlar"])
                        + ". Bu tuman kulrang — bugungi holatni xarita bo'yicha baholab bo'lmaydi.")
         rt = t[["nomi", "bogcha_osm", "oq_dog_ulush"]].sort_values("oq_dog_ulush", ascending=False)
-        st.dataframe(rt.rename(columns={"nomi": "Tuman", "bogcha_osm": "Bog'cha (OSM)", "oq_dog_ulush": "Oq dog', %"}),
+        st.dataframe(rt.rename(columns={"nomi": "Tuman", "bogcha_osm": "Bog'cha (xaritada)", "oq_dog_ulush": "Oq dog', %"}),
                      hide_index=True, width="stretch")
 
 # ---------------- 3. 3 yildan keyin ----------------
@@ -190,7 +190,7 @@ with tab4:
 1. Tumanlar rasmiy signal bo'yicha tartiblanadi.
 2. Har tumanda bog'chadan **eng uzoq turar-joy** nuqtasi olinadi.
 3. U ham 1 km ichida bo'lsa — tumanda oq dog' yo'q, tavsiya berilmaydi.
-4. OSM ma'lumoti yetarli bo'lmagan tumanga tavsiya berilmaydi.
+4. Bog'chalar ma'lumoti yetarli bo'lmagan tumanga tavsiya berilmaydi.
 
 *"Necha bola qamrab olinadi" demaymiz: bolalarning tuman ichidagi joylashuvi rasmiy e'lon qilinmagan.*
 """)
@@ -203,7 +203,7 @@ with tab4:
         if rep.get("oq_dogsiz_tumanlar"):
             st.caption("Oq dog' yo'q (hamma joyda 1 km ichida bog'cha bor): " + ", ".join(rep["oq_dogsiz_tumanlar"]))
         if rep.get("osm_ishonchsiz_tumanlar"):
-            st.caption("OSM ma'lumoti yetarli emas, tavsiya berilmadi: " + ", ".join(rep["osm_ishonchsiz_tumanlar"]))
+            st.caption("Bog'chalar ma'lumoti yetarli emas, tavsiya berilmadi: " + ", ".join(rep["osm_ishonchsiz_tumanlar"]))
 
 # ---------------- 5. Manzil tahlili ----------------
 with tab5:
@@ -237,7 +237,7 @@ with tab5:
                 a3.metric("1 km ichida bog'chalar (OSM)", len(within))
                 a4.metric("Eng yaqin bog'cha", f"{dist[0][0] / 1000:.2f} km" if dist else "—")
                 if not bool(d.get("osm_ishonchli", True)):
-                    st.warning("Bu tumanda OSM'da bog'chalar yetarli belgilanmagan — masofalar ishonchsiz.")
+                    st.warning("Bu tumanda Xaritada bog'chalar yetarli emas — masofalar ishonchsiz.")
                 if within:
                     st.caption("1 km ichidagi bog'chalar: " + "; ".join(f"{n} ({m_:.0f} m)" for m_, n in within[:10]))
                 report = pd.DataFrame([{

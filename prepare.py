@@ -99,7 +99,7 @@ def sha256(path):
 def check_inputs(stats):
     """Kirish fayllarining sha256 xeshini hisoblaydi va data/raw/checksums.json bilan solishtiradi.
     Birinchi ishga tushganda fayl yaratiladi; keyin fayl o'zgarsa — ogohlantiradi."""
-    files = ["hududlar.csv", "bogchalar_rasmiy.csv", "bogchalar.geojson", "tumanlar.geojson", "turarjoy.geojson"]
+    files = ["hududlar.csv", "bogchalar_rasmiy.csv", "bogchalar.csv", "bogchalar.geojson", "bogchalar_qoshimcha.geojson", "tumanlar.geojson", "turarjoy.geojson"]
     now = {f: sha256(RAW / f) for f in files if (RAW / f).exists()}
     ref_path = RAW / "checksums.json"
     changed = []
@@ -121,10 +121,15 @@ def load_official():
     Kenglik/uzunlik almashib qolgan qatorlar avtomatik tuzatiladi (O'zbekistonda lat ~37–46, lon ~55–74)."""
     path = RAW / "bogchalar_rasmiy.csv"
     if not path.exists():
+        path = RAW / "bogchalar.csv"  # Diyorbekning birlashgan fayli: manba = osm / egov_0006 / egov_0007
+    if not path.exists():
         return None, {}
     df = pd.read_csv(path)
     df.columns = [c.strip().lower() for c in df.columns]
+    if "manba" in df:
+        df = df[df["manba"].astype(str).str.startswith("egov")].copy()  # OSM qismi bogchalar.geojson'dan olinadi
     raw_n = len(df)
+    oldin_tuzatilgan = int(df["koordinata_almashtirildi"].astype(str).str.strip().str.lower().isin(["ha", "true", "1", "yes"]).sum()) if "koordinata_almashtirildi" in df else 0
     df["lat"] = pd.to_numeric(df["lat"], errors="coerce")
     df["lon"] = pd.to_numeric(df["lon"], errors="coerce")
     swap = df["lat"] > df["lon"]
@@ -133,8 +138,10 @@ def load_official():
     df = df[ok].copy()
     g = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df["lon"], df["lat"]), crs="EPSG:4326").to_crs(METRIC_CRS)
     g["nom"] = g["nomi"] if "nomi" in g else None
+    if "orinlar" in g and g["orinlar"].notna().sum() == 0:
+        g = g.drop(columns="orinlar")
     g["manba"] = "rasmiy"
-    info = {"rasmiy_xom": raw_n, "rasmiy_koordinata_almashgan": int(swap.sum()),
+    info = {"rasmiy_xom": raw_n, "rasmiy_koordinata_almashgan": int(swap.sum()) + oldin_tuzatilgan,
             "rasmiy_koordinatasi_yaroqsiz": int((~ok).sum())}
     return g, info
 
@@ -156,10 +163,21 @@ def main():
 
     # --- Bog'chalar ---
     g = gpd.read_file(RAW / "bogchalar.geojson")
+    # Qo'shimcha OSM obyektlari: amenity=kindergarten tegi yo'q, lekin building=kindergarten
+    # yoki nomida bog'cha/DMTT/детский сад bor (qo'lda ko'rib chiqilgan ro'yxat)
+    extra = RAW / "bogchalar_qoshimcha.geojson"
+    if extra.exists():
+        q = gpd.read_file(extra).to_crs(g.crs)
+        stats["osm_qoshimcha_teg"] = len(q)
+        g = pd.concat([g, q], ignore_index=True)
+        g = gpd.GeoDataFrame(g, geometry="geometry", crs=q.crs)
     stats["osm_xom"] = len(g)
     g = g[g.geometry.notna()].to_crs(METRIC_CRS)
     g["geometry"] = g.geometry.centroid
-    g["nom"] = g["name"] if "name" in g else None
+    g["nom"] = None
+    for col in ["name:ru", "name:uz", "name"]:  # oxirgisi ustun
+        if col in g:
+            g["nom"] = g[col].where(g[col].notna(), g["nom"])
     g["raqam"] = g["nom"].apply(extract_number)
     g = gpd.sjoin(g, t, how="inner", predicate="within").drop(columns="index_right")
     stats["qamrov_ichida_xom"] = len(g)
@@ -229,7 +247,7 @@ def main():
     if "orinlar" in g:  # rasmiy ro'yxatdagi sig'im — faqat ro'yxatdagi bog'chalar yig'indisi
         orin = pd.to_numeric(g["orinlar"], errors="coerce").groupby(g["soato"]).sum(min_count=1).rename("orinlar_royxat")
         df = df.merge(orin, on="soato", how="left")
-    df["osish_signali"] = (df["yosh_0_2"] / df["yosh_3_5"]).round(2)  # rasmiy / rasmiy
+    df["osish_signali"] = (df["yosh_0_2"] / df["yosh_3_5"]).round(3)  # rasmiy / rasmiy; 3 xona — chegaradagi qiymatlar ko'rinsin
     df["bola_3_5_per_bogcha_osm"] = (df["yosh_3_5"] / df["bogcha_osm"].replace(0, np.nan)).round()
 
     # OSM ishonchliligi: tumanda OSM'dagi bitta bog'chaga to'g'ri keladigan 3–5 yoshli bolalar soni
@@ -244,7 +262,7 @@ def main():
     # Ranglar (chegaralarimiz ochiq yoziladi)
     df["holat"] = pd.cut(df["oq_dog_ulush"], [-1, 10, 30, 101], labels=["yashil", "sariq", "qizil"]).astype(str)
     df.loc[~df["osm_ishonchli"], "holat"] = "kulrang"  # ma'lumot yetarli emas
-    df["holat_kelajak"] = pd.cut(df["osish_signali"], [0, 0.9, 1.1, 99], labels=["yashil", "sariq", "qizil"]).astype(str)
+    df["holat_kelajak"] = pd.cut(df["osish_signali"], [0, 0.9, 1.1, 99], labels=["yashil", "sariq", "qizil"], right=False).astype(str)
 
     # --- Nomzodlar: har tumanda bog'chadan eng uzoq nuqta ---
     idx = pts.groupby("soato")["eng_yaqin_m"].idxmax()
