@@ -1,0 +1,8 @@
+[out:json][timeout:120];
+(
+  nwr["building"="kindergarten"](41.15,69.00,41.50,69.50);
+  nwr["name"~"bog.?cha|DMTT|MTT|детск.*сад|детсад|ясли|kindergarten",i](41.15,69.00,41.50,69.50);
+  nwr["name:ru"~"детск.*сад|ясли",i](41.15,69.00,41.50,69.50);
+)->.all;
+(.all; - nwr.all["amenity"="kindergarten"];);
+out center;
