@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+
+# data.egov.uz 1-017-0007 holds personal IDs and names of sole proprietors; download it
+# by hand (see SOURCES.md). The manifest keeps its URL and SHA-256.
+data/raw/manual/egov/1-017-0007.csv

@@ -1,0 +1,34 @@
+1-so'rov: Bog'chalar (amenity=kindergarten)
+==========================================
+
+Manba:        OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0)
+Xizmat:       Overpass API — https://overpass-api.de/api/interpreter
+              (overpass-turbo.eu shu xizmatga so'rov yuboradi)
+Olingan sana: 2026-12-19
+OSM ma'lumot holati (timestamp_osm_base): 2026-12-19T05:06:51Z
+Hudud (bbox): janubiy kenglik 41.15, g'arbiy uzunlik 69.00, shimoliy kenglik 41.50, sharqiy uzunlik 69.50
+
+So'rov matni
+------------
+[out:json][timeout:120];
+(
+  nwr["amenity"="kindergarten"](41.15,69.00,41.50,69.50);
+);
+out center tags;
+
+Natija
+------
+Jami obyektlar: 534
+  - node (nuqta):         85
+  - way (bino konturi):   437
+  - relation:             12
+
+GeoJSON'ga o'girish: way va relation obyektlari Overpass qaytargan
+markaz nuqtasiga (out center) aylantirildi. Barcha teglar saqlandi.
+Natija fayli: bogchalar.geojson (534 feature)
+
+MUHIM
+-----
+OSM rasmiy manba emas. Bu ma'lumotdan faqat bog'chalarning JOYLASHUVI
+uchun foydalaniladi. 534 soni "Toshkentdagi bog'chalar soni" EMAS: bbox
+qo'shni tumanlarni ham qamraydi, OSM to'liq emas. Rasmiy son SIAT'dan olinadi.

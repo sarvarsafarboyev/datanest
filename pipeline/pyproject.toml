@@ -1,0 +1,18 @@
+[project]
+name = "ehtiyoj-collectors"
+version = "0.1.0"
+description = "Collectors for official preschool demand and capacity data of Uzbekistan"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28",
+    "protego>=0.3",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
